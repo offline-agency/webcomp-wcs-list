@@ -1,0 +1,113 @@
+<!--
+SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
+
+SPDX-License-Identifier: CC0-1.0
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>wcs-list-widget — restyling demo</title>
+  <link rel="stylesheet" href="https://fonts.testingmachine.eu/source-sans-pro/style.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Source Sans Pro", system-ui, sans-serif; color: #000; background: #fff; }
+    .wrap { max-width: 78.5rem; margin: 0 auto; padding: 0 3rem; }
+    .eyebrow { display: block; margin-bottom: .6rem; font-size: .72rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+
+    /* Demo intro (not part of the component) */
+    .intro { background: #000; color: #fff; padding: 3rem 0; }
+    .intro h1 { margin: 0 0 .75rem; font-size: 2rem; line-height: 1.15; }
+    .intro p { margin: 0; max-width: 46rem; color: #cfcfcf; line-height: 1.6; }
+    .status { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.25rem; margin-top: 2rem; }
+    .status div { border: 1px solid #444; padding: 1rem 1.25rem; }
+    .status h2 { margin: 0 0 .6rem; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; }
+    .status ul { margin: 0; padding-left: 1.1rem; font-size: .9rem; line-height: 1.6; color: #e6e6e6; }
+
+    /* Each demo block = one section of the full-page design */
+    section.demo { padding: 4.25rem 0; border-bottom: 1px solid #000; }
+    .demo-note { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: baseline; margin-bottom: 2rem; padding: .6rem .9rem; background: #f6f6f6; font-size: .8rem; color: #555; }
+    .demo-note strong { color: #000; font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; }
+    .demo-note code { font-size: .75rem; }
+  </style>
+</head>
+
+<body>
+  <header class="intro">
+    <div class="wrap">
+      <span class="eyebrow">Demo page · branch feat-web-component-restyling</span>
+      <h1>&lt;wcs-list-widget&gt; restyling progress</h1>
+      <p>The three sections below are the three ways the Web Components page of the PDF uses the list, configured
+        only through attributes. Data comes live from the testing API.</p>
+      <div class="status">
+        <div>
+          <h2>Done</h2>
+          <ul>
+            <li>Header: label, title, subtitle, count, "View all in store →" link</li>
+            <li>Square uppercase chips, black when active</li>
+            <li>Cards: black border, 16:9 thumb, gradient placeholder, outline badge, bookmark</li>
+            <li>Star / users icons, 2.150 number format, "Open in store →" link</li>
+            <li>Thin chevrons outside the cards, Source Sans Pro</li>
+          </ul>
+        </div>
+        <div>
+          <h2>Open</h2>
+          <ul>
+            <li>API returns no rating / reviews / users yet: cards show 0</li>
+            <li>No "environment" tag in the API</li>
+            <li>Typology tags: only map, list, dashboard exist (no charts / calendars / galleries)</li>
+            <li>"Most appreciated": no sorting by popularity or card limit yet</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 1. Most appreciated: no subtitle, no chips, no count -->
+  <section class="demo">
+    <div class="wrap">
+      <div class="demo-note"><strong>Most appreciated</strong>
+        <span>subtitle, filter and count hidden; link reads "All components". Order is the API order (no sorting yet).</span></div>
+      <wcs-list-widget
+        section-eyebrow="Most appreciated"
+        section-title="The components teams reach for first."
+        section-subtitle-visible="false"
+        filter-visible="false"
+        component-count-visible="false"
+        header-button-text="All components"
+      ></wcs-list-widget>
+    </div>
+  </section>
+
+  <!-- 2. Explore by category: the default configuration + topic chips -->
+  <section class="demo">
+    <div class="wrap">
+      <div class="demo-note"><strong>Explore by category</strong>
+        <span>default texts; chips limited with <code>filter-categories="weather, mobility, tourism, events, environment"</code> (environment does not exist in the API, so it is not shown).</span></div>
+      <wcs-list-widget
+        filter-categories="weather, mobility, tourism, events, environment"
+      ></wcs-list-widget>
+    </div>
+  </section>
+
+  <!-- 3. Explore by typology: widget-type chips -->
+  <section class="demo">
+    <div class="wrap">
+      <div class="demo-note"><strong>Explore by typology</strong>
+        <span>chips limited to the widget types that exist as tags: <code>map, list, dashboard</code>.</span></div>
+      <wcs-list-widget
+        section-eyebrow="Explore by typology"
+        section-title="Browse the catalogue by widget type."
+        section-subtitle="Whether you need a map, a chart, a list or a calendar, pick the format that fits your page and configure it from there."
+        filter-categories="map, list, dashboard"
+      ></wcs-list-widget>
+    </div>
+  </section>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+
+</html>

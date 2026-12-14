@@ -10,11 +10,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     data-bs-theme="light"
     :style="{ fontFamily: `'${props.fontName}'`, backgroundColor: props.bgColor }"
   >
-    <div class="container-fluid py-4">
+    <div class="wcs-root">
 
       <!-- Header -->
       <div class="wcs-header">
         <div class="wcs-header-text">
+          <span
+            v-if="props.sectionEyebrowVisible !== 'false'"
+            class="wcs-eyebrow"
+            :style="{ color: props.sectionEyebrowColor }"
+          >{{ props.sectionEyebrow }}</span>
           <h2
             v-if="props.sectionTitleVisible !== 'false'"
             :style="{ color: props.sectionTitleColor }"
@@ -24,20 +29,31 @@ SPDX-License-Identifier: AGPL-3.0-or-later
             :style="{ color: props.sectionSubtitleColor }"
           >{{ props.sectionSubtitle }}</p>
         </div>
-        <a
-          v-if="props.headerButtonVisible !== 'false'"
-          :href="frontendBase"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="wcs-cta-btn"
-          :style="{
-            backgroundColor: props.headerButtonBgColor,
-            color: props.headerButtonTextColor,
-            borderColor: props.headerButtonBorderColor,
-          }"
+        <div
+          v-if="showCount || props.headerButtonVisible !== 'false'"
+          class="wcs-header-aside"
         >
-          {{ props.headerButtonText }}
-        </a>
+          <span
+            v-if="showCount"
+            class="wcs-count"
+            :style="{ color: props.componentCountColor }"
+          >{{ componentCountText }}</span>
+          <a
+            v-if="props.headerButtonVisible !== 'false'"
+            :href="frontendBase"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="wcs-cta-link"
+            :style="{
+              backgroundColor: props.headerButtonBgColor,
+              color: props.headerButtonTextColor,
+              borderColor: props.headerButtonBorderColor,
+            }"
+          >
+            {{ props.headerButtonText }}
+            <IconArrowRight />
+          </a>
+        </div>
       </div>
 
       <!-- Category filter -->
@@ -79,7 +95,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
             borderColor: props.sliderArrowBorderColor,
             color: props.sliderArrowIconColor,
           }"
-        >&lsaquo;</button>
+        ></button>
 
         <div
           ref="sliderViewport"
@@ -115,7 +131,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
             borderColor: props.sliderArrowBorderColor,
             color: props.sliderArrowIconColor,
           }"
-        >&rsaquo;</button>
+        ></button>
       </div>
 
     </div>
@@ -127,89 +143,99 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, useAttrs, watch } 
 import { WebcompData } from './ts/types';
 import WebcompCard from './components/WebcompCard.vue';
 import CategoryFilter from './components/CategoryFilter.vue';
+import IconArrowRight from './components/IconArrowRight.vue';
 import { apiBase, frontendBase, fetchCategories, fetchMetadata } from './ts/api';
 
 const props = defineProps({
   // Font
-  fontUrl:                { type: String,  default: 'https://fonts.testingmachine.eu/open-sans/style.css' },
-  fontName:               { type: String,  default: 'Open Sans' },
+  fontUrl:                { type: String,  default: 'https://fonts.testingmachine.eu/source-sans-pro/style.css' },
+  fontName:               { type: String,  default: 'Source Sans Pro' },
   // Widget Root
   bgColor:                { type: String,  default: '#ffffff' },
+  // Header — Eyebrow (small label above the title)
+  sectionEyebrow:         { type: String,  default: 'Explore by category' },
+  sectionEyebrowColor:    { type: String,  default: '#000000' },
+  sectionEyebrowVisible:  { type: String,  default: 'true' },
   // Header — Title
-  sectionTitle:           { type: String,  default: 'Explore by category' },
-  sectionTitleColor:      { type: String,  default: '#111111' },
+  sectionTitle:           { type: String,  default: 'Browse the catalogue by topic.' },
+  sectionTitleColor:      { type: String,  default: '#000000' },
   sectionTitleVisible:    { type: String,  default: 'true' },
   // Header — Subtitle
-  sectionSubtitle:        { type: String,  default: 'Access a growing number of web components.' },
-  sectionSubtitleColor:   { type: String,  default: '#666666' },
+  sectionSubtitle:        { type: String,  default: 'A growing collection of components across mobility, tourism, weather and environment — each one openly accessible and ready to embed.' },
+  sectionSubtitleColor:   { type: String,  default: '#555555' },
   sectionSubtitleVisible: { type: String,  default: 'true' },
-  // Header — CTA Button
+  // Header — Component count ("%d" is replaced by the number of components shown)
+  componentCountVisible:  { type: String,  default: 'true' },
+  componentCountPattern:  { type: String,  default: '%d components' },
+  componentCountColor:    { type: String,  default: '#000000' },
+  // Header — "View all in store" link
   headerButtonVisible:    { type: String,  default: 'true' },
-  headerButtonText:       { type: String,  default: 'View all in Store' },
-  headerButtonTextColor:  { type: String,  default: '#ffffff' },
-  headerButtonBgColor:    { type: String,  default: '#111111' },
-  headerButtonBorderColor:{ type: String,  default: '#111111' },
+  headerButtonText:       { type: String,  default: 'View all in store' },
+  headerButtonTextColor:  { type: String,  default: '#000000' },
+  headerButtonBgColor:    { type: String,  default: 'transparent' },
+  headerButtonBorderColor:{ type: String,  default: 'transparent' },
   // Filter Bar
   filterType:             { type: String,  default: 'chips' },
   filterVisible:          { type: String,  default: 'true' },
   filterCategories:       { type: String,  default: '' },
   categoryApiUrl:         { type: String,  default: '' },
   // Filter — Chips
-  chipBgColor:            { type: String,  default: '#f0f0f0' },
-  chipTextColor:          { type: String,  default: '#111111' },
-  chipActiveBgColor:      { type: String,  default: '#111111' },
+  chipBgColor:            { type: String,  default: '#ffffff' },
+  chipTextColor:          { type: String,  default: '#000000' },
+  chipActiveBgColor:      { type: String,  default: '#000000' },
   chipActiveTextColor:    { type: String,  default: '#ffffff' },
-  chipActiveBorderColor:  { type: String,  default: '#111111' },
-  chipBorderColor:        { type: String,  default: '#dddddd' },
+  chipActiveBorderColor:  { type: String,  default: '#000000' },
+  chipBorderColor:        { type: String,  default: '#000000' },
   chipAllLabel:           { type: String,  default: 'All' },
   // Slider Arrows
   sliderArrowsVisible:    { type: String,  default: 'true' },
-  sliderArrowBgColor:     { type: String,  default: '#ffffff' },
-  sliderArrowIconColor:   { type: String,  default: '#111111' },
-  sliderArrowBorderColor: { type: String,  default: '#dddddd' },
+  sliderArrowBgColor:     { type: String,  default: 'transparent' },
+  sliderArrowIconColor:   { type: String,  default: '#000000' },
+  sliderArrowBorderColor: { type: String,  default: 'transparent' },
   // Cards — Container
   cardsPerPage:           { type: Number,  default: 4 },
   cardBgColor:            { type: String,  default: '#ffffff' },
-  cardBorderColor:        { type: String,  default: '#eeeeee' },
-  cardShadowVisible:      { type: String,  default: 'true' },
+  cardBorderColor:        { type: String,  default: '#000000' },
+  cardShadowVisible:      { type: String,  default: 'false' },
   // Cards — Thumbnail
-  cardThumbBgColor:       { type: String,  default: '#e8eef4' },
+  cardThumbBgColor:       { type: String,  default: '#ffffff' },
   cardThumbVisible:       { type: String,  default: 'true' },
   // Cards — Badge
-  cardBadgeBgColor:       { type: String,  default: '#111111' },
-  cardBadgeTextColor:     { type: String,  default: '#ffffff' },
+  cardBadgeBgColor:       { type: String,  default: '#ffffff' },
+  cardBadgeTextColor:     { type: String,  default: '#000000' },
+  cardBadgeBorderColor:   { type: String,  default: '#000000' },
   cardBadgeVisible:       { type: String,  default: 'true' },
   // Cards — Bookmark
   cardBookmarkVisible:    { type: String,  default: 'true' },
-  cardBookmarkColor:      { type: String,  default: '#111111' },
+  cardBookmarkColor:      { type: String,  default: '#000000' },
   // Cards — Title
-  cardTitleColor:         { type: String,  default: '#111111' },
+  cardTitleColor:         { type: String,  default: '#000000' },
   cardTitleVisible:       { type: String,  default: 'true' },
-  // Cards — Updated Row
-  cardUpdatedVisible:     { type: String,  default: 'true' },
-  cardUpdatedColor:       { type: String,  default: '#888888' },
+  // Cards — Updated Row (not part of the current design: hidden by default)
+  cardUpdatedVisible:     { type: String,  default: 'false' },
+  cardUpdatedColor:       { type: String,  default: '#555555' },
   cardUpdatedLabel:       { type: String,  default: 'Updated' },
   // Cards — Rating Row
   cardRatingVisible:      { type: String,  default: 'true' },
-  cardRatingColor:        { type: String,  default: '#888888' },
-  cardRatingStarColor:    { type: String,  default: '#f5a623' },
+  cardRatingColor:        { type: String,  default: '#000000' },
+  cardRatingStarColor:    { type: String,  default: '#000000' },
   // Cards — Users Row
   cardUsersVisible:       { type: String,  default: 'true' },
-  cardUsersColor:         { type: String,  default: '#888888' },
+  cardUsersColor:         { type: String,  default: '#000000' },
   cardUsersLabel:         { type: String,  default: 'users' },
   // Cards — Description
-  cardDescriptionColor:   { type: String,  default: '#666666' },
+  cardDescriptionColor:   { type: String,  default: '#333333' },
   cardDescriptionVisible: { type: String,  default: 'true' },
   // Cards — legacy meta color (kept for backward compat, superseded by individual row colors)
-  cardMetaColor:          { type: String,  default: '#888888' },
-  // Cards — Open in Store Button
+  cardMetaColor:          { type: String,  default: '#555555' },
+  // Cards — "Open in store" link
   cardButtonVisible:      { type: String,  default: 'true' },
-  cardButtonText:         { type: String,  default: 'Open in Store' },
-  cardButtonTextColor:    { type: String,  default: '#111111' },
-  cardButtonBorderColor:  { type: String,  default: '#cccccc' },
+  cardButtonText:         { type: String,  default: 'Open in store' },
+  cardButtonTextColor:    { type: String,  default: '#000000' },
+  cardButtonBorderColor:  { type: String,  default: 'transparent' },
   cardButtonBgColor:      { type: String,  default: 'transparent' },
   cardButtonIconVisible:  { type: String,  default: 'true' },
-  cardButtonIconColor:    { type: String,  default: '#111111' },
+  cardButtonIconColor:    { type: String,  default: '#000000' },
   // Empty State
   emptyStateVisible:      { type: String,  default: 'true' },
   emptyStateText:         { type: String,  default: 'No components found.' },
@@ -227,6 +253,7 @@ const cardPassthrough = computed(() => ({
   cardThumbVisible:     props.cardThumbVisible,
   cardBadgeBgColor:     props.cardBadgeBgColor,
   cardBadgeTextColor:   props.cardBadgeTextColor,
+  cardBadgeBorderColor: props.cardBadgeBorderColor,
   cardBadgeVisible:     props.cardBadgeVisible,
   cardBookmarkVisible:  props.cardBookmarkVisible,
   cardBookmarkColor:    props.cardBookmarkColor,
@@ -316,6 +343,15 @@ function filterByTerm(items: WebcompData[], term: string): WebcompData[] {
     w.descriptionAbstract.toLowerCase().includes(lower)
   );
 }
+
+// ── Component count (header) ──────────────────────────────────────────────────
+const showCount = computed(() =>
+  props.componentCountVisible !== 'false' && !loading.value && !error.value
+);
+
+const componentCountText = computed(() =>
+  props.componentCountPattern.replace('%d', String(filteredData.value.length))
+);
 
 const availableTags = computed<Set<string>>(() => {
   const unique = new Set<string>();

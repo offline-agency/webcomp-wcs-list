@@ -6,44 +6,97 @@
 
 @use "bootstrap/scss/bootstrap";
 
+// Shared tokens of the design (Open Data Hub website style).
+$wcs-track: 0.14em;      // letter spacing of uppercase labels
+$wcs-gap: 1.25rem;       // gap between cards
+$wcs-line: #000000;      // fallback line color
+
+// ─── Root ──────────────────────────────────────────────────────────────────
+// No inner padding: the widget lines up with the grid of the page that hosts it.
+
+.wcs-root {
+  position: relative;
+}
+
+.wcs-icon {
+  display: block;
+  flex-shrink: 0;
+}
+
 // ─── Header ────────────────────────────────────────────────────────────────
 
 .wcs-header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
+  align-items: flex-end; // the count + link sit next to the subtitle
+  gap: 1rem 2rem;
+  margin-bottom: 2rem;
 }
 
-.wcs-header-text h2 {
-  font-size: 2rem;
-  font-weight: 700;
-  margin: 0 0 0.6rem;
-  line-height: 1.15;
+.wcs-header-text {
+  flex: 0 1 52rem;
+  min-width: 0; // lets the subtitle wrap instead of overflowing on narrow screens
+
+  h2 {
+    font-size: clamp(1.5rem, 2.4vw, 1.875rem);
+    font-weight: 700;
+    line-height: 1.17;
+    margin: 0;
+  }
+
+  p {
+    max-width: 40rem;
+    margin: 0.75rem 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
 }
 
-.wcs-header-text p {
-  font-size: 0.95rem;
-  margin: 0;
-  max-width: 760px;
-  line-height: 1.5;
-}
-
-.wcs-cta-btn {
-  flex-shrink: 0;
-  border: 1px solid transparent; /* color driven by headerButtonBorderColor prop */
-  border-radius: 5px;
-  padding: 0.58rem 1.15rem;
-  font-size: 0.875rem;
+.wcs-eyebrow {
+  display: block;
+  margin-bottom: 0.6rem;
+  font-size: 0.71875rem;
   font-weight: 600;
+  letter-spacing: $wcs-track;
+  text-transform: uppercase;
+}
+
+.wcs-header-aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+}
+
+.wcs-count {
+  font-size: 0.6875rem;
+  letter-spacing: $wcs-track;
+  text-transform: uppercase;
+}
+
+.wcs-cta-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  border: 1px solid transparent; /* colors driven by headerButton* props */
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: $wcs-track;
+  text-transform: uppercase;
   text-decoration: none;
   white-space: nowrap;
-  transition: filter 0.2s ease, transform 0.2s ease;
+
+  .wcs-icon {
+    transition: transform 0.15s ease;
+  }
 
   &:hover {
-    filter: brightness(0.92);
-    transform: translateY(-1px);
+    color: inherit;
+
+    .wcs-icon {
+      transform: translateX(4px);
+    }
   }
 }
 
@@ -53,9 +106,7 @@
   display: flex;
   gap: 0.5rem;
   overflow-x: auto;
-  padding-bottom: 0.5rem;
-  padding-top: 0.5rem;
-  margin-bottom: 1.4rem;
+  margin-bottom: 2.5rem;
   scrollbar-width: none;
 
   &::-webkit-scrollbar {
@@ -67,35 +118,38 @@
 // Fallback values match the manifest defaults.
 .wcs-chip {
   flex-shrink: 0;
-  border: 1px solid var(--chip-border, #dddddd);
-  border-radius: 5px;
-  background: var(--chip-bg, #f0f0f0);
-  color: var(--chip-text, #111111);
-  padding: 0.42rem 1rem;
+  border: 1px solid var(--chip-border, #{$wcs-line});
+  border-radius: 0;
+  background: var(--chip-bg, #ffffff);
+  color: var(--chip-text, #000000);
+  padding: 0.3125rem 0.875rem;
   cursor: pointer;
   white-space: nowrap;
-  font-size: 0.875rem;
+  font-size: 0.625rem;
+  font-weight: 600;
   line-height: 1.4;
-  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  letter-spacing: $wcs-track;
+  text-transform: uppercase;
+  transition: background 0.15s ease, color 0.15s ease;
 
   &:hover:not(.active) {
-    filter: brightness(0.94);
-    transform: translateY(-1px);
+    background: var(--chip-text, #000000);
+    color: var(--chip-bg, #ffffff);
   }
 
   &.active {
-    background: var(--chip-active-bg, #111111);
+    background: var(--chip-active-bg, #000000);
     color: var(--chip-active-text, #ffffff);
-    border-color: var(--chip-active-border, var(--chip-active-bg, #111111));
-    font-weight: 600;
+    border-color: var(--chip-active-border, var(--chip-active-bg, #000000));
   }
 }
 
 // ─── Slider ────────────────────────────────────────────────────────────────
+// The cards take the full width (aligned with the header); the arrows sit
+// outside of it, in the page margin.
 
 .wcs-slider-outer {
   position: relative;
-  padding: 0 3rem;
 }
 
 .wcs-slider-viewport {
@@ -111,49 +165,62 @@
   }
 }
 
-// Arrow colors driven by CSS custom properties / inline styles set from props.
+// Arrow colors driven by inline styles set from props. The chevron is drawn
+// with two borders in the icon color (currentColor).
 .wcs-slider-arrow {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  border: 1px solid; /* color driven by inline style */
-  border-radius: 6px;
-  width: 30px;
-  height: 38px;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid; /* color driven by inline style (transparent by default) */
+  border-radius: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   z-index: 1;
-  font-size: 0.85rem;
-  transition: filter 0.2s ease, transform 0.2s ease;
 
-  &:hover:not(:disabled) {
-    filter: brightness(0.92);
-    transform: translateY(-50%) scale(1.03);
-  }
-
-  &.is-disabled {
-    opacity: 0.35;
-    cursor: pointer;
+  &::before {
+    display: block;
+    width: 0.7rem;
+    height: 0.7rem;
+    content: "";
+    border-bottom: 1.5px solid currentColor;
+    border-left: 1.5px solid currentColor;
   }
 
   &.left {
-    left: 0;
+    right: 100%;
+
+    &::before {
+      margin-left: 0.25rem;
+      transform: rotate(45deg);
+    }
   }
 
   &.right {
-    right: 0;
+    left: 100%;
+
+    &::before {
+      margin-right: 0.25rem;
+      transform: rotate(-135deg);
+    }
+  }
+
+  &.is-disabled {
+    opacity: 0.25;
   }
 }
 
 .wcs-slider-track {
   display: flex;
-  gap: 1rem;
+  gap: $wcs-gap;
 }
 
 .wcs-slider-item {
-  flex: 0 0 calc((100% - ((var(--wcs-cards-per-page, 4) - 1) * 1rem)) / var(--wcs-cards-per-page, 4));
+  flex: 0 0 calc((100% - ((var(--wcs-cards-per-page, 4) - 1) * #{$wcs-gap})) / var(--wcs-cards-per-page, 4));
   min-width: 240px;
   scroll-snap-align: start;
 }
@@ -162,33 +229,25 @@
 
 .wcs-card {
   background: #ffffff; /* overridden at runtime by cardBgColor prop */
-  border: 1px solid #eeeeee; /* overridden at runtime by cardBorderColor prop */
-  border-radius: 8px;
-  box-shadow: none;
+  border: 1px solid $wcs-line; /* overridden at runtime by cardBorderColor prop */
+  border-radius: 0;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   height: 100%;
-  transition: transform 0.2s ease;
-
-  &:hover {
-    transform: translateY(-2px);
-  }
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
 
   &.wcs-card--no-shadow {
     box-shadow: none;
-    &:hover {
-      transform: none;
-      box-shadow: none;
-    }
   }
 }
 
 .wcs-card-thumb {
   position: relative;
-  height: 180px;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
   flex-shrink: 0;
+  border-bottom: 1px solid $wcs-line; /* color driven by cardBorderColor prop */
   /* background driven by cardThumbBgColor inline style */
 
   img {
@@ -196,106 +255,121 @@
     height: 100%;
     object-fit: cover;
   }
+
+  // No thumbnail available: grey gradient, as in the design.
+  &--placeholder {
+    background-image: linear-gradient(180deg, #ffffff 0%, #9e9e9e 100%);
+  }
 }
 
 .wcs-card-badge {
   position: absolute;
-  bottom: 0.5rem;
-  left: 0.5rem;
-  font-size: 0.7rem;
-  font-weight: 500;
-  padding: 2px 8px;
-  border-radius: 999px;
-  text-transform: capitalize;
+  top: 0.625rem;
+  left: 0.625rem;
+  border: 1px solid $wcs-line; /* colors driven by cardBadge* props */
+  padding: 0.3rem 0.55rem;
+  font-size: 0.5625rem;
+  font-weight: 600;
   line-height: 1.4;
-  /* bg and color driven by props */
+  letter-spacing: $wcs-track;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .wcs-card-bookmark {
   position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
-  background: rgba(255, 255, 255, 0.85);
-  border-radius: 5px;
-  padding: 3px;
+  top: 0.625rem;
+  right: 0.625rem;
   display: flex;
-  align-items: center;
-  justify-content: center;
   cursor: pointer;
   /* color driven by cardBookmarkColor prop */
 }
 
 .wcs-card-body {
-  padding: 1rem 1rem 1.05rem;
+  padding: 0.875rem 0.875rem 1.125rem;
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
 }
 
 .wcs-card-updated {
-  font-size: 0.75rem;
-  margin: 0;
+  font-size: 0.6875rem;
+  margin: 0 0 0.25rem;
 }
 
 .wcs-card-title {
   font-weight: 700;
-  font-size: 1rem;
-  margin: 0.1rem 0 0.2rem;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  margin: 0 0 0.75rem;
+}
+
+.wcs-card-rating,
+.wcs-card-users {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.3rem;
+  font-size: 0.6875rem;
   line-height: 1.3;
 }
 
-.wcs-card-rating {
-  font-size: 0.75rem;
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-}
-
-.wcs-card-users {
-  font-size: 0.75rem;
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
+.wcs-card-meta-icon {
+  display: inline-flex;
+  justify-content: center;
+  width: 0.8125rem;
 }
 
 .wcs-card-desc {
-  font-size: 0.8rem;
-  margin: 0.35rem 0 0;
   flex: 1;
+  margin: 0.6rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  line-height: 1.45;
 }
 
 .wcs-card-cta {
-  margin-top: 0.75rem;
+  margin-top: 1.5rem;
 }
 
-.wcs-open-btn {
-  border: 1px solid;
-  border-radius: 0.3rem;
-  padding: 0.8rem 0.82rem;
+.wcs-open-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  font-size: 0.8rem;
+  gap: 0.35rem;
+  border: 1px solid transparent; /* colors driven by cardButton* props */
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: $wcs-track;
+  text-transform: uppercase;
   text-decoration: none;
-  transition: filter 0.2s ease, transform 0.2s ease;
 
-  &:hover {
-    filter: brightness(0.93);
-    transform: translateY(-1px);
+  .wcs-icon {
+    width: 9px;
+    height: 9px;
+    transition: transform 0.15s ease;
+  }
+
+  &:hover .wcs-icon {
+    transform: translateX(3px);
   }
 }
 
-@media (max-width: 900px) {
-  .wcs-slider-outer {
-    padding: 0 2.4rem;
+.wcs-open-link-icon {
+  display: inline-flex;
+}
+
+// Below tablet width there is no page margin for the arrows: swipe instead.
+@media (max-width: 767.98px) {
+  // The count + link wrap under the text: align them to the left like it.
+  .wcs-header-aside {
+    align-items: flex-start;
+  }
+
+  .wcs-slider-arrow {
+    display: none;
   }
 
   .wcs-slider-item {
@@ -320,5 +394,5 @@
 }
 
 .wcs-state-loading {
-  color: #888;
+  color: #555555;
 }
